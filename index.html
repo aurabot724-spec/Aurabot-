@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AuraBot — Studio d'Automatisation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #DCE4EC;
+      --surface: #F7F9FB;
+      --surface-2: #E6ECF2;
+      --ink: #0F2537;
+      --muted: #52677A;
+      --line: rgba(15, 37, 55, 0.12);
+      --accent: #C06A3E;
+      --accent-soft: rgba(192, 106, 62, 0.13);
+      --forest: #1B5E4A;
+      --forest-soft: rgba(27, 94, 74, 0.13);
+      --amber: #9A6700;
+      --amber-soft: rgba(154, 103, 0, 0.14);
+      --danger: #A62626;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, .serif {
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      letter-spacing: -0.02em;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 14% 0%, rgba(15, 37, 55, 0.16), transparent 46%),
+        radial-gradient(circle at 90% 14%, rgba(192, 106, 62, 0.11), transparent 44%),
+        linear-gradient(180deg, #E8EEF4 0%, var(--paper) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding-bottom: 96px;
+      position: relative;
+    }
+
+    .auth {
+      min-height: 100vh;
+      padding: 28px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .hero {
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 28px;
+      padding: 26px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192, 106, 62, 0.55), transparent 70%);
+    }
+
+    .kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #EBC4A8;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 { font-size: 34px; line-height: 1.05; font-weight: 800; }
+    .hero p { font-size: 13px; color: rgba(247, 249, 251, 0.82); margin-top: 10px; line-height: 1.5; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .hero-badges span {
+      font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 26px; padding: 20px; box-shadow: 0 14px 36px rgba(15, 37, 55, 0.08);
+    }
+
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); padding: 4px; border-radius: 999px; margin-bottom: 18px; }
+    .seg button { border: none; background: transparent; padding: 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .seg button.active { background: var(--ink); color: var(--surface); }
+
+    .field { position: relative; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 5px; }
+    .input, .select { width: 100%; padding: 13px 15px; border-radius: 15px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 15px; outline: none; }
+    .input:focus, .select:focus { border-color: var(--accent); background: var(--surface); }
+    .input[readonly] { font-weight: 700; color: var(--accent); background: var(--accent-soft); }
+    .peek { position: absolute; right: 10px; bottom: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 10px; cursor: pointer; }
+
+    .btn { width: 100%; padding: 14px 16px; border-radius: 16px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn:active { transform: scale(0.985); }
+    .btn-ink { background: var(--ink); color: var(--surface); }
+    .btn-accent { background: var(--accent); color: #FFFDF9; }
+    .btn-forest { background: var(--forest); color: #FFFDF9; }
+
+    .head { padding: 18px 16px 0; }
+    .head-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .brand-txt { font-family: "Fraunces", serif; font-size: 24px; font-weight: 800; }
+    .head-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .pill-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .pill-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .pill-btn.danger { color: var(--danger); border-color: rgba(166, 38, 38, 0.25); }
+
+    .ledger { background: var(--ink); color: var(--surface); border-radius: 26px; padding: 20px; }
+    .ledger-top { display: flex; justify-content: space-between; font-size: 12px; color: rgba(247, 249, 251, 0.76); }
+    .ledger-amt { font-family: "Fraunces", serif; font-size: 34px; font-weight: 800; margin: 6px 0 14px; color: #F1CFAF; }
+    .ledger-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ledger-actions .btn { padding: 12px; border-radius: 13px; }
+
+    .sec { display: none; padding: 14px 16px; }
+    .sec.active { display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+    .kpi small { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; display: block; }
+    .kpi strong { font-family: "Fraunces", serif; font-size: 22px; margin-top: 4px; display: block; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .card-title { font-family: "Fraunces", serif; font-size: 18px; font-weight: 800; }
+
+    .ref-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .orb-zone { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 4px; }
+    .luck-orb {
+      width: 118px; height: 118px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.75); cursor: pointer;
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%),
+        conic-gradient(from 0deg, #ff2a55, #ff9900, #ffee00, #16db65, #00b4ff, #6b5bff, #d946ef, #ff2a55);
+      box-shadow: 0 18px 34px rgba(15, 37, 55, 0.25), inset 0 -10px 18px rgba(0, 0, 0, 0.28);
+      color: #FFFDF9; font-weight: 800; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      animation: rainbowShift 8s linear infinite;
+    }
+    .luck-orb > span, .luck-orb > small { position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65); }
+    .luck-orb.spinning { animation: orbSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+    .luck-orb:disabled { opacity: 0.65; cursor: not-allowed; filter: saturate(0.75); }
+    @keyframes rainbowShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+    @keyframes orbSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(220deg) scale(1.07); } 100% { transform: rotate(360deg) scale(1); } }
+
+    .support-card { display: flex; flex-direction: column; gap: 10px; }
+    .support-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .robot {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .robot-banner {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .robot-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .robot-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .robot-name { font-size: 18px; font-weight: 800; color: var(--ink); }
+    .robot-price {
+      font-family: "Fraunces", serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .robot-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 11px 8px;
+      text-align: center;
+      margin-bottom: 13px;
+    }
+    .robot-specs span { font-size: 10px; color: var(--muted); display: block; text-transform: uppercase; font-weight: 700; }
+    .robot-specs strong { font-size: 13px; display: block; margin-top: 3px; }
+
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .row:last-child { border-bottom: none; }
+    .badge { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 9px; border-radius: 999px; display: inline-block; margin-top: 3px; }
+    .badge.pending { background: var(--amber-soft); color: var(--amber); }
+    .badge.approved { background: var(--forest-soft); color: var(--forest); }
+    .badge.rejected { background: rgba(166, 38, 38, 0.12); color: var(--danger); }
+
+    .calc { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0 12px; font-size: 13px; }
+    .calc div { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .calc .total { border-top: 1px solid var(--line); padding-top: 7px; margin-bottom: 0; font-weight: 800; color: var(--forest); }
+
+    .mini-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .mini-btn { border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .mini-btn.ok { background: var(--forest); color: #fff; }
+    .mini-btn.no { background: var(--danger); color: #fff; }
+    .mini-btn.gold { background: var(--accent); color: #fff; }
+
+    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .admin-user-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .admin-user-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .admin-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .admin-metrics div {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .admin-metrics span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .admin-metrics strong { font-size: 12px; color: var(--ink); }
+    .history-group ul {
+      list-style: none;
+      margin-top: 6px;
+    }
+    .history-group li {
+      padding: 5px 0;
+      border-top: 1px dashed var(--line);
+    }
+    .history-group li:first-child {
+      border-top: none;
+    }
+
+    .nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 456px; background: var(--ink); border-radius: 999px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px; box-shadow: 0 14px 30px rgba(15, 37, 55, 0.25); z-index: 90; }
+    .nav button { border: none; background: transparent; color: rgba(247, 249, 251, 0.68); font-size: 10px; font-weight: 700; padding: 7px 2px; border-radius: 999px; cursor: pointer; }
+    .nav button.active { background: var(--accent); color: #FFFDF9; }
+
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 11px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 999; display: none; max-width: 92%; text-align: center; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="shell">
+    <!-- AUTH -->
+    <div id="authView" class="auth">
+      <div class="hero">
+        <div class="kicker">AuraBot-7B3BD • Cloud Sync</div>
+        <h1>AuraBot</h1>
+        <p>Automatisation sur 90 jours (8% / 24h), versement automatique, validation et bonus de 250 FCFA.</p>
+        <div class="hero-badges">
+          <span>+250 F inscription</span>
+          <span>8% / 24h</span>
+          <span>90 jours</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="seg">
+          <button type="button" id="segLogin" class="active" onclick="switchAuth('login')">Connexion</button>
+          <button type="button" id="segReg" onclick="switchAuth('register')">Inscription</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label>Indicatif</label>
+            <input type="text" class="input" value="+235 Tchad" readonly />
+          </div>
+          <div class="field">
+            <label>Numéro de portable</label>
+            <input type="tel" id="logPhone" class="input" placeholder="Ex: 66000000" required />
+          </div>
+          <div class="field">
+            <label>Mot de passe</label>
+            <input type="password" id="logPass" class="input" placeholder="Votre mot de passe" required />
+            <button type="button" class="peek" onclick="togglePeek('logPass')">Voir</button>
+          </div>
+          <button type="submit" class="btn btn-ink">Se connecter</button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <div class="field">
+            <label>Indicatif</label>
+            <input type="text" class="input" value="+235 Tchad" readonly />
+          </div>
+          <div class="field">
+            <label>Numéro de portable</label>
+            <input type="tel" id="regPhone" class="input" placeholder="Numéro à inscrire" required />
+          </div>
+          <div class="field">
+            <label>Mot de passe</label>
+            <input type="password" id="regPass" class="input" placeholder="Créer un mot de passe" required />
+            <button type="button" class="peek" onclick="togglePeek('regPass')">Voir</button>
+          </div>
+          <div class="field">
+            <label>Confirmer le mot de passe</label>
+            <input type="password" id="regPass2" class="input" placeholder="Répéter le mot de passe" required />
+          </div>
+          <div class="field">
+            <label>Code parrainage</label>
+            <input type="text" id="regRef" class="input" value="AURA2026" />
+          </div>
+          <button type="submit" class="btn btn-accent">Créer mon compte (+250 F)</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appView" class="hidden">
+      <div class="head">
+        <div class="head-bar">
+          <div class="brand-txt">AuraBot</div>
+          <div class="head-right">
+            <span class="pill-btn" id="hdrPhone">+235</span>
+            <button class="pill-btn hidden" id="adminBtn" onclick="openAdmin()">Admin</button>
+            <button class="pill-btn danger" onclick="logout()">Quitter</button>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-top">
+            <span>Solde validé</span>
+            <span id="pendingBadge">0 en attente</span>
+          </div>
+          <div class="ledger-amt" id="balanceTxt">250 FCFA</div>
+          <div class="ledger-actions">
+            <button class="btn btn-accent" onclick="showTab('deposit')">+ Dépôt</button>
+            <button class="btn btn-forest" onclick="showTab('withdraw')">Retrait</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="tab-home" class="sec active">
+        <div class="grid2">
+          <div class="kpi"><small>Robots actifs</small><strong id="kpiRobots">0</strong></div>
+          <div class="kpi"><small>Gain / 24h (8%)</small><strong id="kpiDaily" style="color:var(--forest);">0 F</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Boule de chance (24h)</div>
+            <span class="badge pending" id="orbTimer">Prête</span>
+          </div>
+          <div class="orb-zone">
+            <button type="button" class="luck-orb" id="luckOrbBtn" onclick="spinLuckOrb()">
+              <span>TIRER</span>
+              <small style="font-size:10px; opacity:0.9;">15 – 100 F</small>
+            </button>
+            <p id="orbInfo" style="font-size:12px; color:var(--muted); margin-top:10px; line-height:1.45;">
+              Tirage mélangé chaque 24h sans répétition directe du dernier gain.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Contrats actifs (90j)</div>
+            <span class="badge approved">Auto 24h</span>
+          </div>
+          <div id="activeRobots"></div>
+        </div>
+
+        <div class="card support-card">
+          <div class="card-top" style="margin-bottom:0;">
+            <div class="card-title">Support</div>
+            <span class="badge approved">WhatsApp</span>
+          </div>
+          <p class="support-desc">Besoin d'aide pour un dépôt, un retrait ou vos contrats ? Rejoignez le groupe officiel.</p>
+          <a class="btn btn-forest" href="https://chat.whatsapp.com/CITDkipHupC4dUUPuDGVPa?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">
+            Rejoindre le groupe WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <section id="tab-robots" class="sec"><div id="robotsCatalog"></div></section>
+
+      <section id="tab-deposit" class="sec">
+        <div class="card">
+          <div class="card-top"><div class="card-title">Numéros officiels</div></div>
+          <div class="row">
+            <div><strong>Airtel Money</strong><br /><span style="font-size:16px; font-weight:800;"67547110">
+             </span></div>
+            <button class="pill-btn" onclick="copyNum('67547110')">Copier</button>
+          </div>
+          <div class="row">
+            <div><strong>Moov Money</strong><br /><span style="font-size:16px; font-weight:800;">97548281</span></div>
+            <button class="pill-btn" onclick="copyNum('97548281')">Copier</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top"><div class="card-title">Déclarer un dépôt</div></div>
+          <form id="depositForm">
+            <div class="field">
+              <label>Opérateur</label>
+              <select id="depOp" class="select">
+                <option value="Airtel Money (67547110)">Airtel Money (67547110)</option>
+                <option value="Moov Money (97548281)">Moov Money (97548281)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Montant (min. 5 000 FCFA)</label>
+              <input type="number" id="depAmt" class="input" min="5000" required />
+            </div>
+            <div class="field">
+              <label>Référence/numero de transfert</label>
+              <input type="text" id="depRef" class="input" placeholder="Ex: TX-98412" required />
+            </div>
+            <button type="submit" class="btn btn-accent">Envoyer en validation</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-withdraw" class="sec">
+        <div class="card">
+          <div class="card-top"><div class="card-title">Demande de retrait</div></div>
+          <p id="gateTxt" style="font-size:12px; color:var(--danger); font-weight:700; margin-bottom:10px;" class="hidden">
+            Activez au moins 1 contrat robot pour débloquer les retraits.
+          </p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            Min. <strong>1 500 F</strong> • Frais <strong>15%</strong> • Horaires <strong>10h–19h</strong> • Validation.
+          </p>
+          <form id="withdrawForm">
+            <div class="field">
+              <label>Opérateur</label>
+              <select id="witOp" class="select">
+                <option value="Airtel Money">Airtel Money</option>
+                <option value="Moov Money">Moov Money</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Numéro bénéficiaire</label>
+              <input type="tel" id="witPhone" class="input" required />
+            </div>
+            <div class="field">
+              <label>Montant brut</label>
+              <input type="number" id="witAmt" class="input" min="1000" oninput="calcWithdraw()" required />
+            </div>
+            <div class="calc">
+              <div><span>Brut</span><strong id="cGross">0 F</strong></div>
+              <div><span>Frais (15%)</span><strong id="cFee" style="color:var(--danger);">-0 F</strong></div>
+              <div class="total"><span>Net estimé</span><strong id="cNet">0 F</strong></div>
+            </div>
+            <button type="submit" id="witBtn" class="btn btn-forest">Soumettre en validation</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Mon historique personnel</div>
+            <span class="badge approved" id="txSummary">0 F</span>
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="pill-btn active" data-tx-filter="all" onclick="setTxFilter('all')">Tout</button>
+            <button type="button" class="pill-btn" data-tx-filter="deposit" onclick="setTxFilter('deposit')">Dépôts</button>
+            <button type="button" class="pill-btn" data-tx-filter="withdraw" onclick="setTxFilter('withdraw')">Retraits</button>
+            <button type="button" class="pill-btn" data-tx-filter="gains" onclick="setTxFilter('gains')">Bonus / Auto</button>
+          </div>
+          <div id="txList"></div>
+        </div>
+      </section>
+
+      <section id="tab-team" class="sec">
+        <div class="card">
+          <div class="card-top"><div class="card-title">Code d'invitation</div></div>
+          <div class="row">
+            <strong style="font-size:20px; letter-spacing:1px;" id="myCode">AURA</strong>
+            <button class="pill-btn" onclick="copyReferralLink()">Copier le lien</button>
+          </div>
+          <div class="ref-box" id="refLinkBox">Chargement du lien...</div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Mon réseau direct</div>
+            <span class="badge approved" id="myNetworkCount">0 filleul</span>
+          </div>
+          <div id="myNetworkList"><p style="font-size:13px; color:var(--muted);">Aucun filleul enregistré pour le moment.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-title">Cycle de parrainage</div></div>
+          <div class="grid2" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi"><small>1er</small><strong style="color:var(--forest);">10%</strong></div>
+            <div class="kpi"><small>2e</small><strong style="color:var(--forest);">3%</strong></div>
+            <div class="kpi"><small>3e</small><strong style="color:var(--forest);">1%</strong></div>
+          </div>
+          <p style="font-size:12px; color:var(--muted);">Après le 3e filleul (1%), le cycle recommence à 10% → 3% → 1%.</p>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="sec">
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">File de validation (Admin)</div>
+            <button class="pill-btn" onclick="showTab('home')">Retour</button>
+          </div>
+          <div id="adminQueue"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Classement & Historique des comptes</div>
+            <span class="badge approved" id="adminAccountsCount">0 compte</span>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <input type="search" id="adminSearch" class="input" placeholder="Filtrer par numéro (+235...) ou code..." oninput="renderAdminAccounts()" />
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="pill-btn active" data-admin-sort="score" onclick="setAdminSort('score')">Plus actifs (récompenses)</button>
+            <button type="button" class="pill-btn" data-admin-sort="network" onclick="setAdminSort('network')">Plus gros réseau</button>
+            <button type="button" class="pill-btn" data-admin-sort="deposits" onclick="setAdminSort('deposits')">Plus gros dépôts</button>
+            <button type="button" class="pill-btn" data-admin-sort="balance" onclick="setAdminSort('balance')">Solde</button>
+          </div>
+          <div id="adminHistory" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <nav class="nav">
+        <button class="active" data-tab="home" onclick="showTab('home')">Accueil</button>
+        <button data-tab="robots" onclick="showTab('robots')">Robots</button>
+        <button data-tab="deposit" onclick="showTab('deposit')">Dépôt</button>
+        <button data-tab="withdraw" onclick="showTab('withdraw')">Retrait</button>
+        <button data-tab="team" onclick="showTab('team')">Équipe</button>
+      </nav>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      increment
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAK0IxSa_zuaVkWew8XXhP27IfWRh5f1AI",
+      authDomain: "aurabot-7b3bd.firebaseapp.com",
+      projectId: "aurabot-7b3bd",
+      storageBucket: "aurabot-7b3bd.firebasestorage.app",
+      messagingSenderId: "675610518105",
+      appId: "1:675610518105:web:c40ca9d27ac4a7f473c748",
+      measurementId: "G-ZRK5HM8TKN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const DAYS = 90;
+    const DAY_MS = 86400000;
+    const DAILY_RATE = 0.08;
+    const SIGNUP_BONUS = 250;
+    const ADMIN_PHONES = ["65524282", "62569393"];
+    const ADMIN_PASS = "1112";
+    const ORB_POOL = [15, 20, 25, 30, 35, 45, 55, 65, 75, 85, 95, 100];
+
+    const ROBOT_SPECS = [
+      { id: 1,  name: "Aura Scout",     price: 5000 },
+      { id: 2,  name: "Aura Pulse",     price: 10000 },
+      { id: 3,  name: "Aura Radar",     price: 15000 },
+      { id: 4,  name: "Aura Atlas",     price: 25000 },
+      { id: 5,  name: "Aura Prism",     price: 35000 },
+      { id: 6,  name: "Aura Helix",     price: 50000 },
+      { id: 7,  name: "Aura Forge",     price: 75000 },
+      { id: 8,  name: "Aura Orbit",     price: 100000 },
+      { id: 9,  name: "Aura Vault",     price: 135000 },
+      { id: 10, name: "Aura Vector",    price: 175000 },
+      { id: 11, name: "Aura Titan",     price: 225000 },
+      { id: 12, name: "Aura Nexus",     price: 280000 },
+      { id: 13, name: "Aura Solaris",   price: 350000 },
+      { id: 14, name: "Aura Sovereign", price: 425000 },
+      { id: 15, name: "Aura Omega",     price: 500000 }
+    ];
+
+    const ROBOTS = ROBOT_SPECS.map(r => {
+      const fallbackIdx = ((r.id - 1) % 8) + 1;
+      return {
+        ...r,
+        daily: Math.round(r.price * DAILY_RATE),
+        candidates: [
+          `images/robot-${r.id}.jpg`,
+          `images/robot-${r.id}.png`,
+          `images/robot-${r.id}.webp`,
+          `images/robot-${fallbackIdx}.jpg`
+        ]
+      };
+    });
+
+    let currentPhone = null;
+    let currentUserData = null;
+    let currentRefLink = "";
+    let adminUnlocked = false;
+    let txFilter = "all";
+    let adminSort = "score";
+    let allUsersMap = new Map();
+    let allQueueDocs = [];
+    let unsubUser = null;
+    let unsubQueue = null;
+    let unsubUsers = null;
+
+    const fmt = n => Number(n || 0).toLocaleString("fr-FR") + " F";
+    const normPhone = p => String(p || "").replace(/\D/g, "");
+    const cleanTdPhone = p => normPhone(p).replace(/^235/, "");
+    const toAuthEmail = phone => `td${normPhone(phone)}@aurabot.local`;
+    const toAuthPass = pass => (String(pass).length >= 6 ? String(pass) : `ab_${String(pass)}_2026`);
+    const isAdmin = () => ADMIN_PHONES.includes(currentPhone);
+    const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    const escapeAttr = v => String(v ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+    window.handleRobotImgError = (imgEl, candidatesJson) => {
+      try {
+        const list = JSON.parse(decodeURIComponent(candidatesJson));
+        const step = Number(imgEl.dataset.step || 0) + 1;
+        if (step < list.length) {
+          imgEl.dataset.step = String(step);
+          imgEl.src = list[step];
+        } else {
+          imgEl.onerror = null;
+        }
+      } catch (_) {
+        imgEl.onerror = null;
+      }
+    };
+
+    function buildReferralLink(code) {
+      const cleanCode = String(code || "AURA2026").trim().toUpperCase();
+      return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(cleanCode)}`;
+    }
+
+    function applyRefParamFromUrl() {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (!ref) return;
+      const code = ref.trim().toUpperCase();
+      const input = document.getElementById("regRef");
+      if (input) input.value = code;
+      switchAuth("register");
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function copyTextFallback(txt) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function shuffleDeck(lastVal) {
+      const deck = [...ORB_POOL];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      if (deck[0] === lastVal && deck.length > 1) [deck[0], deck[1]] = [deck[1], deck[0]];
+      return deck;
+    }
+
+    window.togglePeek = id => {
+      const el = document.getElementById(id);
+      el.type = el.type === "password" ? "text" : "password";
+    };
+
+    window.switchAuth = mode => {
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("segLogin").classList.toggle("active", mode === "login");
+      document.getElementById("segReg").classList.toggle("active", mode === "register");
+    };
+
+    window.copyNum = txt => {
+      copyTextFallback(txt);
+      toast("Copié : " + txt);
+    };
+
+    window.copyReferralLink = () => {
+      const link = currentRefLink || buildReferralLink(document.getElementById("myCode").textContent);
+      copyTextFallback(link);
+      toast("Lien copié !");
+    };
+
+    window.setTxFilter = mode => {
+      txFilter = mode;
+      document.querySelectorAll("[data-tx-filter]").forEach(b => b.classList.toggle("active", b.dataset.txFilter === mode));
+      renderPersonalTx();
+    };
+
+    window.setAdminSort = mode => {
+      adminSort = mode;
+      document.querySelectorAll("[data-admin-sort]").forEach(b => b.classList.toggle("active", b.dataset.adminSort === mode));
+      renderAdminAccounts();
+    };
+
+    window.showTab = tab => {
+      if (tab === "admin" && (!isAdmin() || !adminUnlocked)) return;
+      document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "admin" && isAdmin() && adminUnlocked) {
+        renderAdminQueue();
+        renderAdminAccounts();
+      }
+    };
+
+    window.openAdmin = () => {
+      if (!isAdmin()) return;
+      const code = prompt("Mot de passe administrateur :");
+      if (code !== ADMIN_PASS) return toast("Mot de passe admin incorrect.");
+      adminUnlocked = true;
+      showTab("admin");
+    };
+
+    window.logout = async () => {
+      adminUnlocked = false;
+      if (unsubUser) unsubUser();
+      if (unsubQueue) unsubQueue();
+      if (unsubUsers) unsubUsers();
+      await signOut(auth);
+    };
+
+    document.getElementById("registerForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const phone = normPhone(document.getElementById("regPhone").value);
+      const pass = document.getElementById("regPass").value;
+      const pass2 = document.getElementById("regPass2").value;
+      const referredBy = (document.getElementById("regRef").value || "").trim().toUpperCase();
+      if (!phone) return toast("Numéro invalide.");
+      if (pass !== pass2) return toast("Les mots de passe diffèrent.");
+      try {
+        await createUserWithEmailAndPassword(auth, toAuthEmail(phone), toAuthPass(pass));
+        const userRef = doc(db, "users", phone);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          const isAdminAccount = ADMIN_PHONES.includes(phone);
+          await setDoc(userRef, {
+            phone,
+            code: isAdminAccount ? "ADMIN" : "AU" + Math.random().toString(36).substring(2, 7).toUpperCase(),
+            referredBy,
+            balance: isAdminAccount ? 0 : SIGNUP_BONUS,
+            robots: [],
+            tx: isAdminAccount ? [] : [{ id: "BNS-" + Date.now(), kind: "bonus", label: "Bonus d'inscription", amount: SIGNUP_BONUS, status: "approved", date: new Date().toLocaleString("fr-FR") }],
+            orbLastSpin: 0,
+            orbLastGain: null,
+            orbDeck: shuffleDeck(null),
+            createdAt: Date.now()
+          });
+        }
+        toast("Compte créé • +250 F offerts.");
+      } catch (err) {
+        const msg = err.code === "auth/email-already-in-use" ? "Ce numéro est déjà inscrit." : (err.code || err.message);
+        toast("Inscription impossible : " + msg);
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const phone = normPhone(document.getElementById("logPhone").value);
+      const pass = document.getElementById("logPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, toAuthEmail(phone), toAuthPass(pass));
+        const userRef = doc(db, "users", phone);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          const isAdminAccount = ADMIN_PHONES.includes(phone);
+          await setDoc(userRef, {
+            phone,
+            code: isAdminAccount ? "ADMIN" : "AU" + Math.random().toString(36).substring(2, 7).toUpperCase(),
+            referredBy: "",
+            balance: isAdminAccount ? 0 : SIGNUP_BONUS,
+            robots: [],
+            tx: isAdminAccount ? [] : [{ id: "BNS-" + Date.now(), kind: "bonus", label: "Bonus d'inscription", amount: SIGNUP_BONUS, status: "approved", date: new Date().toLocaleString("fr-FR") }],
+            orbLastSpin: 0,
+            orbLastGain: null,
+            orbDeck: shuffleDeck(null),
+            createdAt: Date.now()
+          });
+        }
+        adminUnlocked = false;
+        toast("Connexion réussie.");
+      } catch (err) {
+        toast("Identifiants incorrects.");
+      }
+    });
+
+    async function settleAutoEarnings(user) {
+      if (!user || !Array.isArray(user.robots) || !user.robots.length) return;
+      const now = Date.now();
+      let credited = 0, creditedDays = 0;
+      const robots = user.robots.map(r => {
+        const claimed = r.claimed || 0;
+        const rem = Math.max(0, DAYS - claimed);
+        if (!rem) return r;
+        const daily = Math.round((r.price || 0) * DAILY_RATE);
+        const elapsed = Math.floor((now - (r.lastClaim || now)) / DAY_MS);
+        const payDays = Math.min(rem, elapsed);
+        if (payDays >= 1) {
+          credited += payDays * daily;
+          creditedDays += payDays;
+          return { ...r, daily, claimed: claimed + payDays, lastClaim: (r.lastClaim || now) + payDays * DAY_MS };
+        }
+        return { ...r, daily };
+      });
+      if (credited > 0) {
+        const tx = [{ id: "AUTO-" + now, kind: "auto", label: `Versement auto 24h (${creditedDays}j • 8%)`, amount: credited, status: "approved", date: new Date().toLocaleString("fr-FR") }, ...(user.tx || [])];
+        await updateDoc(doc(db, "users", user.phone), { balance: increment(credited), robots, tx });
+        toast(`Versement auto : +${fmt(credited)}`);
+      }
+    }
+
+    window.spinLuckOrb = async () => {
+      if (!currentUserData) return;
+      const now = Date.now();
+      if (now - (currentUserData.orbLastSpin || 0) < DAY_MS) return toast("Boule déjà tirée aujourd'hui.");
+      const deck = Array.isArray(currentUserData.orbDeck) && currentUserData.orbDeck.length ? [...currentUserData.orbDeck] : shuffleDeck(currentUserData.orbLastGain);
+      const gain = deck.shift();
+      const nextDeck = deck.length ? deck : shuffleDeck(gain);
+      const tx = [{ id: "ORB-" + now, kind: "orb", label: "Boule de chance (24h)", amount: gain, status: "approved", date: new Date().toLocaleString("fr-FR") }, ...(currentUserData.tx || [])];
+      const btn = document.getElementById("luckOrbBtn");
+      btn.classList.add("spinning");
+      await updateDoc(doc(db, "users", currentPhone), {
+        balance: increment(gain),
+        orbLastSpin: now,
+        orbLastGain: gain,
+        orbDeck: nextDeck,
+        tx
+      });
+      setTimeout(() => { btn.classList.remove("spinning"); toast(`Bravo ! +${gain} F ajoutés.`); }, 850);
+    };
+
+    function renderRobots() {
+      document.getElementById("robotsCatalog").innerHTML = ROBOTS.map(r => {
+        const encoded = encodeURIComponent(JSON.stringify(r.candidates));
+        return `
+        <div class="robot">
+          <div class="robot-banner">
+            <img src="${r.candidates[0]}" data-step="0" alt="${r.name}" loading="lazy" onerror="handleRobotImgError(this,'${encoded}')" />
+          </div>
+          <div class="robot-info">
+            <div>
+              <div class="robot-name">${r.name}</div>
+              <div class="robot-price">${fmt(r.price)}</div>
+            </div>
+            <span class="badge approved">#${r.id}</span>
+          </div>
+          <div class="robot-specs">
+            <div><span>24h (8%)</span><strong style="color:var(--forest);">+${fmt(r.daily)}</strong></div>
+            <div><span>Durée</span><strong>${DAYS} jours</strong></div>
+            <div><span>Total</span><strong>${fmt(r.daily * DAYS)}</strong></div>
+          </div>
+          <button class="btn btn-ink" onclick="buyRobot(${r.id})">Activer ${r.name}</button>
+        </div>
+      `;
+      }).join("");
+    }
+
+    window.buyRobot = async id => {
+      if (!currentUserData) return;
+      const r = ROBOTS.find(x => x.id === id);
+      if ((currentUserData.balance || 0) < r.price) {
+        toast("Solde insuffisant.");
+        return showTab("deposit");
+      }
+      const robots = [...(currentUserData.robots || []), { name: r.name, price: r.price, daily: r.daily, days: DAYS, claimed: 0, lastClaim: Date.now() }];
+      const tx = [{ id: "ROB-" + Date.now(), kind: "robot", label: `Contrat ${r.name} (90j • 8%/24h)`, amount: -r.price, status: "approved", date: new Date().toLocaleString("fr-FR") }, ...(currentUserData.tx || [])];
+      await updateDoc(doc(db, "users", currentPhone), { balance: increment(-r.price), robots, tx });
+      toast(`${r.name} activé • Auto 24h (8%).`);
+      showTab("home");
+    };
+
+    document.getElementById("depositForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!currentUserData) return;
+      const amt = Number(document.getElementById("depAmt").value);
+      const op = document.getElementById("depOp").value;
+      const ref = document.getElementById("depRef").value.trim();
+      if (amt < 5000) return toast("Minimum 5 000 F.");
+      const item = { id: "DEP-" + Date.now(), phone: currentPhone, kind: "deposit", label: `Dépôt ${op} (${ref})`, amount: amt, status: "pending", date: new Date().toLocaleString("fr-FR"), createdAt: Date.now() };
+      await addDoc(collection(db, "queue"), item);
+      const tx = [item, ...(currentUserData.tx || [])];
+      await updateDoc(doc(db, "users", currentPhone), { tx });
+      e.target.reset();
+      toast("Dépôt envoyé en validation.");
+    });
+
+    window.calcWithdraw = () => {
+      const amt = Number(document.getElementById("witAmt").value || 0);
+      const fee = Math.round(amt * 0.15);
+      document.getElementById("cGross").textContent = fmt(amt);
+      document.getElementById("cFee").textContent = "-" + fmt(fee);
+      document.getElementById("cNet").textContent = fmt(Math.max(0, amt - fee));
+    };
+
+    document.getElementById("withdrawForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!currentUserData) return;
+      if (!(currentUserData.robots || []).length) return toast("1 contrat robot minimum requis.");
+      const h = new Date().getHours();
+      if (h < 10 || h >= 19) return toast("Retraits : 10h00 à 19h00.");
+      const amt = Number(document.getElementById("witAmt").value);
+      const op = document.getElementById("witOp").value;
+      const ph = document.getElementById("witPhone").value.trim();
+      if (amt < 1000) return toast("Minimum 1 000 F.");
+      if (amt > (currentUserData.balance || 0)) return toast("Solde insuffisant.");
+      const net = amt - Math.round(amt * 0.15);
+      const item = { id: "WIT-" + Date.now(), phone: currentPhone, kind: "withdraw", label: `Retrait ${op} (${ph}) • Net ${fmt(net)}`, amount: -amt, status: "pending", date: new Date().toLocaleString("fr-FR"), createdAt: Date.now() };
+      await addDoc(collection(db, "queue"), item);
+      const tx = [item, ...(currentUserData.tx || [])];
+      await updateDoc(doc(db, "users", currentPhone), { tx });
+      e.target.reset();
+      calcWithdraw();
+      toast("Retrait envoyé en validation.");
+    });
+
+    window.decideQueue = async (docId, itemId, decision) => {
+      if (!isAdmin()) return toast("Compte non admin.");
+      if (!adminUnlocked) return toast("Déverrouille Admin (1112) d'abord.");
+      try {
+        const qRef = doc(db, "queue", docId);
+        const qSnap = await getDoc(qRef);
+        if (!qSnap.exists()) return toast("Demande introuvable dans queue.");
+
+        const q = qSnap.data() || {};
+        if (q.status !== "pending") return toast(`Déjà traité (${q.status}).`);
+
+        const targetPhone = cleanTdPhone(q.phone);
+        const uRef = doc(db, "users", targetPhone);
+        const uSnap = await getDoc(uRef);
+        if (!uSnap.exists()) return toast(`Compte introuvable : ${targetPhone}`);
+
+        const u = uSnap.data() || {};
+        let finalStatus = decision;
+
+        if (decision === "approved") {
+          if (q.kind === "deposit") {
+            await updateDoc(uRef, { balance: increment(Number(q.amount || 0)) });
+          } else if (q.kind === "withdraw") {
+            const abs = Math.abs(Number(q.amount || 0));
+            if ((u.balance || 0) >= abs) {
+              await updateDoc(uRef, { balance: increment(-abs) });
+            } else {
+              finalStatus = "rejected";
+              toast("Solde insuffisant, refusé.");
+            }
+          }
+        }
+
+        await updateDoc(qRef, { status: finalStatus });
+        const targetItemId = itemId || q.id;
+        const nextTx = (u.tx || []).map(t => (t.id === targetItemId ? { ...t, status: finalStatus } : t));
+        await updateDoc(uRef, { tx: nextTx });
+        toast(finalStatus === "approved" ? "Demande approuvée." : "Demande refusée.");
+      } catch (err) {
+        console.error("decideQueue error:", err);
+        toast("Erreur : " + (err.code || err.message || "inconnue"));
+      }
+    };
+
+    window.rewardUser = async phone => {
+      if (!isAdmin() || !adminUnlocked) return toast("Déverrouille Admin (1112) d'abord.");
+      const target = cleanTdPhone(phone);
+      if (!target) return;
+      const raw = prompt(`Prime / récompense (FCFA) pour +235 ${target} :`, "500");
+      const bonus = Number(raw || 0);
+      if (!bonus || bonus <= 0) return toast("Montant invalide.");
+      try {
+        const uRef = doc(db, "users", target);
+        const uSnap = await getDoc(uRef);
+        if (!uSnap.exists()) return toast("Compte introuvable.");
+        const u = uSnap.data() || {};
+        const tx = [{ id: "RWD-" + Date.now(), kind: "reward", label: "Récompense Admin (activité / réseau)", amount: bonus, status: "approved", date: new Date().toLocaleString("fr-FR") }, ...(u.tx || [])];
+        await updateDoc(uRef, { balance: increment(bonus), tx });
+        toast(`Récompense de +${fmt(bonus)} envoyée à +235 ${target}.`);
+      } catch (err) {
+        console.error("rewardUser error:", err);
+        toast("Erreur récompense : " + (err.code || err.message || "inconnue"));
+      }
+    };
+
+    function getUserStats(u, allUsers) {
+      const tx = Array.isArray(u.tx) ? u.tx : [];
+      const robots = Array.isArray(u.robots) ? u.robots : [];
+      const myCode = String(u.code || "").trim().toUpperCase();
+      const myPhone = cleanTdPhone(u.phone);
+
+      const depositsApproved = tx
+        .filter(t => (t.kind === "deposit" || String(t.id || "").startsWith("DEP-")) && t.status === "approved")
+        .reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+
+      const withdrawalsApproved = tx
+        .filter(t => (t.kind === "withdraw" || String(t.id || "").startsWith("WIT-")) && t.status === "approved")
+        .reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+
+      const activeContractsValue = robots.reduce((s, r) => s + Number(r.price || 0), 0);
+
+      const referrals = allUsers.filter(other => {
+        const refCode = String(other.referredBy || "").trim().toUpperCase();
+        return myCode && refCode === myCode && cleanTdPhone(other.phone) !== myPhone;
+      });
+
+      const score = activeContractsValue + depositsApproved + referrals.length * 10000;
+
+      return {
+        tx,
+        robots,
+        depositsApproved,
+        withdrawalsApproved,
+        activeContractsValue,
+        referrals,
+        score
+      };
+    }
+
+    function renderPersonalNetwork() {
+      const box = document.getElementById("myNetworkList");
+      const badge = document.getElementById("myNetworkCount");
+      if (!box || !badge || !currentUserData) return;
+      const myCode = String(currentUserData.code || "").trim().toUpperCase();
+      const list = Array.from(allUsersMap.values()).filter(u => {
+        const ref = String(u.referredBy || "").trim().toUpperCase();
+        return myCode && ref === myCode && cleanTdPhone(u.phone) !== currentPhone;
+      });
+      badge.textContent = `${list.length} filleul${list.length > 1 ? "s" : ""}`;
+      if (!list.length) {
+        box.innerHTML = `<p style="font-size:13px; color:var(--muted);">Aucun filleul enregistré pour le moment.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(u => {
+        const rCount = (u.robots || []).length;
+        return `<div class="row"><div><strong>+235 ${escapeHtml(cleanTdPhone(u.phone))}</strong><br><small style="color:var(--muted);">${rCount} contrat(s) actif(s)</small></div><strong>${fmt(u.balance || 0)}</strong></div>`;
+      }).join("");
+    }
+
+    function renderPersonalTx() {
+      const tx = (currentUserData && currentUserData.tx) || [];
+      const filtered = tx.filter(t => {
+        const kind = t.kind || (String(t.id || "").startsWith("DEP-") ? "deposit" : String(t.id || "").startsWith("WIT-") ? "withdraw" : "other");
+        if (txFilter === "deposit") return kind === "deposit";
+        if (txFilter === "withdraw") return kind === "withdraw";
+        if (txFilter === "gains") return ["auto", "orb", "bonus", "reward"].includes(kind);
+        return true;
+      });
+
+      const depSum = tx.filter(t => (t.kind === "deposit" || String(t.id || "").startsWith("DEP-")) && t.status === "approved").reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+      const witSum = tx.filter(t => (t.kind === "withdraw" || String(t.id || "").startsWith("WIT-")) && t.status === "approved").reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+      document.getElementById("txSummary").textContent = `Dép: ${fmt(depSum)} • Ret: ${fmt(witSum)}`;
+
+      document.getElementById("txList").innerHTML = !filtered.length
+        ? `<p style="font-size:13px; color:var(--muted);">Aucune opération dans cette catégorie.</p>`
+        : filtered.slice(0, 30).map(t => `<div class="row"><div><strong>${escapeHtml(t.label)}</strong><br><span class="badge ${escapeHtml(t.status)}">${escapeHtml(t.status)}</span> <small style="color:var(--muted);">${escapeHtml(t.date || "")}</small></div><strong>${t.amount >= 0 ? "+" : ""}${fmt(t.amount)}</strong></div>`).join("");
+    }
+
+    function renderAdminQueue() {
+      const box = document.getElementById("adminQueue");
+      if (!box) return;
+      if (!allQueueDocs.length) {
+        box.innerHTML = `<p style="font-size:13px; color:var(--muted);">Aucune demande en attente.</p>`;
+        return;
+      }
+      box.innerHTML = allQueueDocs.map(d => {
+        const q = d.data || {};
+        const safeDocId = escapeAttr(d.id);
+        const safeItemId = escapeAttr(q.id || "");
+        return `
+          <div class="row">
+            <div>
+              <strong>+235 ${escapeHtml(cleanTdPhone(q.phone))}</strong> • <span class="badge ${escapeHtml(q.status)}">${escapeHtml(q.status)}</span><br />
+              <span style="font-size:12px;">${escapeHtml(q.label)}</span><br />
+              <small style="color:var(--muted);">${fmt(Math.abs(Number(q.amount || 0)))} • ${escapeHtml(q.date || "")}</small>
+              ${q.status === "pending" ? `<div class="mini-actions"><button type="button" class="mini-btn ok" onclick="decideQueue('${safeDocId}','${safeItemId}','approved')">Approuver</button><button type="button" class="mini-btn no" onclick="decideQueue('${safeDocId}','${safeItemId}','rejected')">Refuser</button></div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAdminAccounts() {
+      const box = document.getElementById("adminHistory");
+      const countEl = document.getElementById("adminAccountsCount");
+      if (!box || !countEl) return;
+
+      const qSearch = String(document.getElementById("adminSearch")?.value || "").trim().toLowerCase();
+      const allUsers = Array.from(allUsersMap.values());
+
+      const enriched = allUsers.map(u => ({
+        user: u,
+        stats: getUserStats(u, allUsers)
+      }));
+
+      const filtered = enriched.filter(({ user, stats }) => {
+        if (!qSearch) return true;
+        const phoneStr = `+235 ${cleanTdPhone(user.phone)} ${normPhone(user.phone)}`.toLowerCase();
+        const codeStr = String(user.code || "").toLowerCase();
+        const refStr = String(user.referredBy || "").toLowerCase();
+        const hasRefMatch = stats.referrals.some(r => cleanTdPhone(r.phone).includes(qSearch));
+        return phoneStr.includes(qSearch) || codeStr.includes(qSearch) || refStr.includes(qSearch) || hasRefMatch;
+      });
+
+      filtered.sort((a, b) => {
+        if (adminSort === "network") return b.stats.referrals.length - a.stats.referrals.length || b.stats.score - a.stats.score;
+        if (adminSort === "deposits") return b.stats.depositsApproved - a.stats.depositsApproved || b.stats.score - a.stats.score;
+        if (adminSort === "balance") return Number(b.user.balance || 0) - Number(a.user.balance || 0);
+        return b.stats.score - a.stats.score;
+      });
+
+      countEl.textContent = `${filtered.length} compte${filtered.length > 1 ? "s" : ""}`;
+
+      if (!filtered.length) {
+        box.innerHTML = `<p style="font-size:13px; color:var(--muted);">Aucun compte trouvé.</p>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(({ user, stats }, idx) => {
+        const phoneClean = cleanTdPhone(user.phone);
+        const safePhone = escapeAttr(phoneClean);
+        const refPhones = stats.referrals.map(r => `+235 ${cleanTdPhone(r.phone)}`).join(", ");
+        const contractsHtml = stats.robots.length
+          ? stats.robots.map(r => `<li>Contrat <strong>${escapeHtml(r.name)}</strong> (${r.claimed || 0}/${DAYS}j • +${fmt(r.daily || Math.round((r.price || 0) * DAILY_RATE))}/24h)</li>`).join("")
+          : `<li>Aucun contrat actif</li>`;
+
+        const txHtml = stats.tx.length
+          ? stats.tx.slice(0, 12).map(t => `<li><strong>${escapeHtml(t.label)}</strong> — <span class="badge ${escapeHtml(t.status)}">${escapeHtml(String(t.status || "pending").toUpperCase())}</span> — ${t.amount >= 0 ? "+" : ""}${fmt(t.amount)} <small style="color:var(--muted);">(${escapeHtml(t.date || "")})</small></li>`).join("")
+          : `<li>Aucune transaction</li>`;
+
+        return `
+          <div class="admin-user-card history-group">
+            <div class="admin-user-head">
+              <div>
+                <strong>#${idx + 1} • +235 ${escapeHtml(phoneClean)}</strong><br />
+                <small style="color:var(--muted);">Code: ${escapeHtml(user.code || "—")} • Parrain: ${escapeHtml(user.referredBy || "Aucun")}</small>
+              </div>
+              <button type="button" class="mini-btn gold" onclick="rewardUser('${safePhone}')">Récompenser</button>
+            </div>
+            <div class="admin-metrics">
+              <div><span>Solde</span><strong>${fmt(user.balance || 0)}</strong></div>
+              <div><span>Réseau direct</span><strong>${stats.referrals.length} filleul(s)</strong></div>
+              <div><span>Dépôts validés</span><strong style="color:var(--forest);">${fmt(stats.depositsApproved)}</strong></div>
+              <div><span>Retraits validés</span><strong style="color:var(--danger);">${fmt(stats.withdrawalsApproved)}</strong></div>
+            </div>
+            <div style="margin-bottom:6px; color:var(--muted);">
+              <strong>Réseau :</strong> ${refPhones ? escapeHtml(refPhones) : "Aucun filleul"}
+            </div>
+            <ul>
+              ${contractsHtml}
+              ${txHtml}
+            </ul>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const user = currentUserData;
+      if (!user) return;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const adminAllowed = isAdmin();
+      document.getElementById("adminBtn").classList.toggle("hidden", !adminAllowed);
+      if (!adminAllowed) {
+        adminUnlocked = false;
+        if (document.getElementById("tab-admin").classList.contains("active")) showTab("home");
+      }
+
+      document.getElementById("hdrPhone").textContent = "+235 " + cleanTdPhone(user.phone);
+      document.getElementById("balanceTxt").textContent = Number(user.balance || 0).toLocaleString("fr-FR") + " FCFA";
+
+      const code = user.code || "AURA";
+      document.getElementById("myCode").textContent = code;
+      currentRefLink = buildReferralLink(code);
+      document.getElementById("refLinkBox").textContent = currentRefLink;
+
+      const tx = user.tx || [];
+      document.getElementById("pendingBadge").textContent = `${tx.filter(t => t.status === "pending").length} en attente`;
+
+      const robots = user.robots || [];
+      document.getElementById("kpiRobots").textContent = robots.length;
+      const totalDaily = robots.reduce((s, r) => s + Math.round((r.price || 0) * DAILY_RATE), 0);
+      document.getElementById("kpiDaily").textContent = fmt(totalDaily);
+
+      const remMs = Math.max(0, DAY_MS - (Date.now() - (user.orbLastSpin || 0)));
+      const orbReady = remMs === 0;
+      document.getElementById("luckOrbBtn").disabled = !orbReady;
+      const tBadge = document.getElementById("orbTimer");
+      tBadge.textContent = orbReady ? "Prête" : `${Math.ceil(remMs / 3600000)}h restantes`;
+      tBadge.className = "badge " + (orbReady ? "approved" : "pending");
+      if (user.orbLastGain) document.getElementById("orbInfo").textContent = `Dernier tirage : +${user.orbLastGain} F • Prochain gain mélangé.`;
+
+      const hasContract = robots.length >= 1;
+      document.getElementById("gateTxt").classList.toggle("hidden", hasContract);
+      document.getElementById("witBtn").disabled = !hasContract;
+      document.getElementById("witBtn").style.opacity = hasContract ? "1" : "0.5";
+
+      document.getElementById("activeRobots").innerHTML = !robots.length
+        ? `<p style="font-size:13px; color:var(--muted);">Aucun contrat actif.</p>`
+        : robots.map(r => {
+            const daily = Math.round((r.price || 0) * DAILY_RATE);
+            return `<div class="row"><div><strong>${escapeHtml(r.name)}</strong><br><small style="color:var(--muted);">${r.claimed || 0}/${DAYS} j • Auto 24h (8%)</small></div><strong style="color:var(--forest);">+${fmt(daily)}/24h</strong></div>`;
+          }).join("");
+
+      renderPersonalTx();
+      renderPersonalNetwork();
+    }
+
+    onAuthStateChanged(auth, async user => {
+      if (unsubUser) unsubUser();
+      if (unsubQueue) unsubQueue();
+      if (unsubUsers) unsubUsers();
+      if (!user) {
+        currentPhone = null;
+        currentUserData = null;
+        adminUnlocked = false;
+        allUsersMap.clear();
+        allQueueDocs = [];
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        return;
+      }
+      const match = (user.email || "").match(/^td(\d+)@aurabot\.local$/);
+      currentPhone = match ? match[1] : null;
+      if (!currentPhone) return;
+
+      unsubUser = onSnapshot(doc(db, "users", currentPhone), async snap => {
+        if (!snap.exists()) return;
+        currentUserData = snap.data();
+        await settleAutoEarnings(currentUserData);
+        render();
+      });
+
+      unsubUsers = onSnapshot(collection(db, "users"), snap => {
+        allUsersMap = new Map();
+        snap.forEach(d => allUsersMap.set(d.id, { id: d.id, ...d.data() }));
+        renderPersonalNetwork();
+        if (isAdmin() && adminUnlocked) renderAdminAccounts();
+      }, () => {
+        if (currentUserData) {
+          allUsersMap.set(currentPhone, currentUserData);
+          renderPersonalNetwork();
+        }
+      });
+
+      if (isAdmin()) {
+        unsubQueue = onSnapshot(query(collection(db, "queue"), orderBy("createdAt", "desc")), snap => {
+          allQueueDocs = snap.docs.map(d => ({ id: d.id, data: d.data() || {} }));
+          renderAdminQueue();
+          if (adminUnlocked) renderAdminAccounts();
+        }, err => {
+          console.error("unsubQueue error:", err);
+          toast("Erreur lecture queue : " + (err.code || err.message));
+        });
+      }
+    });
+
+    applyRefParamFromUrl();
+    renderRobots();
+  </script>
+</body>
+</html>
